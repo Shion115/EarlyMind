@@ -1,0 +1,2945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EarlyMind - Comprehensive Child Development Assessment Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8fafc;
+            min-height: 100vh;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #60a5fa, #3b82f6);
+        }
+        
+        .hero-gradient {
+            background: linear-gradient(135deg, #1e3a8a, #1e40af, #2563eb);
+        }
+        
+        .assessment-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .assessment-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .number-card, .speech-card, .word-bubble {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .number-card:hover, .speech-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        
+        .number-card.selected, .number-card.correct {
+            background: #10b981;
+            color: white;
+            transform: scale(1.1);
+        }
+        
+        .number-card.incorrect {
+            background: #ef4444;
+            color: white;
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .attention-indicator {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: inline-block;
+            margin: 0 2px;
+            transition: all 0.3s ease;
+        }
+        
+        .attention-high { background-color: #10b981; }
+        .attention-medium { background-color: #f59e0b; }
+        .attention-low { background-color: #ef4444; }
+        
+        .voice-wave {
+            width: 4px;
+            height: 20px;
+            background: #3b82f6;
+            margin: 0 2px;
+            border-radius: 2px;
+            animation: wave 1s ease-in-out infinite;
+            display: inline-block;
+        }
+        
+        .voice-wave:nth-child(2) { animation-delay: 0.1s; }
+        .voice-wave:nth-child(3) { animation-delay: 0.2s; }
+        .voice-wave:nth-child(4) { animation-delay: 0.3s; }
+        .voice-wave:nth-child(5) { animation-delay: 0.4s; }
+        
+        @keyframes wave {
+            0%, 100% { height: 20px; }
+            50% { height: 40px; }
+        }
+        
+        .word-bubble {
+            background: white;
+            border-radius: 20px;
+            padding: 12px 20px;
+            margin: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            display: inline-block;
+        }
+        
+        .word-bubble:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+        
+        .word-bubble.selected {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .attention-game.highlight {
+            background: #fbbf24;
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(251, 191, 36, 0.3);
+        }
+        
+        .dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: inline-block;
+            margin: 2px;
+        }
+        
+        .counting-item {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .counting-item:hover {
+            transform: scale(1.1);
+        }
+        
+        .counting-item.counted {
+            opacity: 0.5;
+            transform: scale(0.9);
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .bounce-in {
+            animation: bounceIn 0.6s ease-out;
+        }
+        
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .nav-link {
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        
+        .nav-link.active {
+            background: rgba(255,255,255,0.2);
+            border-left: 4px solid white;
+        }
+        
+        .progress-bar {
+            transition: width 0.5s ease;
+        }
+        
+        .mobile-menu {
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+        
+        .mobile-menu.open {
+            transform: translateX(0);
+        }
+        
+        @media (max-width: 768px) {
+            .assessment-card {
+                margin-bottom: 1rem;
+            }
+            
+            .number-card {
+                padding: 1rem;
+            }
+            
+            .word-bubble {
+                margin: 4px;
+                padding: 8px 16px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Mobile Menu Overlay -->
+    <div id="mobile-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden lg:hidden"></div>
+    
+    <!-- Sidebar Navigation -->
+    <div id="sidebar" class="mobile-menu fixed left-0 top-0 h-full w-64 bg-gradient-to-br from-purple-400 via-blue-400 to-indigo-500 text-white z-50 lg:translate-x-0">
+        <div class="p-6">
+            <div class="flex items-center mb-8">
+                <div class="w-10 h-10 bg-white bg-opacity-20 rounded-lg flex items-center justify-center mr-3">
+                    <span class="text-white font-bold">🧠</span>
+                </div>
+                <span class="text-2xl font-bold">EarlyMind</span>
+            </div>
+            
+            <nav class="space-y-3">
+                <a href="#" onclick="showSection('dashboard')" class="nav-link active flex items-center px-4 py-3 rounded-lg bg-white bg-opacity-20 text-white shadow-md">
+                    <span class="mr-3 text-lg">📊</span>
+                    <span class="font-medium">Dashboard</span>
+                </a>
+                <a href="#" onclick="showSection('autism-assessment')" class="nav-link flex items-center px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-10 hover:text-white transition-all duration-300">
+                    <span class="mr-3 text-lg">🧩</span>
+                    <span class="font-medium">Autism Assessment</span>
+                </a>
+                <a href="#" onclick="showSection('dyscalculia-assessment')" class="nav-link flex items-center px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-10 hover:text-white transition-all duration-300">
+                    <span class="mr-3 text-lg">🔢</span>
+                    <span class="font-medium">Dyscalculia Assessment</span>
+                </a>
+                <a href="#" onclick="showSection('speech-assessment')" class="nav-link flex items-center px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-10 hover:text-white transition-all duration-300">
+                    <span class="mr-3 text-lg">🗣️</span>
+                    <span class="font-medium">Speech & Language</span>
+                </a>
+                <a href="#" onclick="showSection('reports')" class="nav-link flex items-center px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-10 hover:text-white transition-all duration-300">
+                    <span class="mr-3 text-lg">📋</span>
+                    <span class="font-medium">Reports</span>
+                </a>
+                <a href="#" onclick="showSection('child-profile')" class="nav-link flex items-center px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-10 hover:text-white transition-all duration-300">
+                    <span class="mr-3 text-lg">👤</span>
+                    <span class="font-medium">Child Profile</span>
+                </a>
+                <a href="#" onclick="showSection('settings')" class="nav-link flex items-center px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-10 hover:text-white transition-all duration-300">
+                    <span class="mr-3 text-lg">⚙️</span>
+                    <span class="font-medium">Settings</span>
+                </a>
+            </nav>
+        </div>
+        
+        <div class="absolute bottom-0 left-0 right-0 p-6" style="bottom: 20px;">
+            <div onclick="showSection('child-profile')" class="bg-white bg-opacity-10 backdrop-blur-sm border border-white border-opacity-20 hover:bg-opacity-20 rounded-xl p-4 cursor-pointer transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105">
+                <div class="flex items-center mb-3">
+                    <div class="w-12 h-12 bg-white bg-opacity-20 rounded-full flex items-center justify-center mr-3 flex-shrink-0 border-2 border-white border-opacity-30">
+                        <span class="text-white text-lg font-bold">EJ</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="text-white font-semibold text-sm truncate">Emma Johnson</div>
+                        <div class="text-white text-opacity-90 text-xs">Age 7 • Female</div>
+                    </div>
+                    <div class="w-3 h-3 bg-green-400 rounded-full animate-pulse flex-shrink-0 shadow-lg" title="AI Analysis Active"></div>
+                </div>
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center text-xs text-white text-opacity-90">
+                        <span class="mr-2">🤖</span>
+                        <span class="font-medium">AI Ready</span>
+                    </div>
+                    <svg class="w-4 h-4 text-white text-opacity-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="lg:ml-64">
+        <!-- Top Header -->
+        <header class="bg-gray-800 shadow-sm border-b border-gray-700">
+            <div class="px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <div class="flex items-center">
+                        <button onclick="toggleMobileMenu()" class="lg:hidden p-2 text-purple-600 hover:text-purple-700 rounded-lg hover:bg-white hover:bg-opacity-50 transition-all duration-300">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                            </svg>
+                        </button>
+                        <h1 id="page-title" class="text-xl font-bold text-white ml-2 lg:ml-0">Dashboard</h1>
+                    </div>
+                    
+                    <div class="flex items-center space-x-3">
+                        <button onclick="showAIAssistant()" class="flex items-center px-4 py-2 bg-blue-600 text-white hover:bg-blue-700 rounded-lg transition-all duration-300 shadow-md hover:shadow-lg transform hover:scale-105" title="AI Assistant">
+                            <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                            </svg>
+                            <span class="hidden sm:inline text-sm font-semibold">AI Assistant</span>
+                        </button>
+                        
+                        <button class="p-3 bg-gray-500 text-white hover:bg-gray-600 rounded-lg transition-all duration-300 shadow-md hover:shadow-lg transform hover:scale-105" title="Notifications">
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-5 5v-5zM4 19h6v-2H4v2zM4 15h8v-2H4v2zM4 11h10V9H4v2z"></path>
+                            </svg>
+                        </button>
+                        
+                        <div class="w-10 h-10 bg-purple-600 rounded-full flex items-center justify-center cursor-pointer hover:bg-purple-700 transition-all duration-300 shadow-md hover:shadow-lg transform hover:scale-105" onclick="showUserMenu()" title="User Profile">
+                            <span class="text-white font-bold text-sm">EJ</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Progress Bar (shown during assessments) -->
+        <div id="progress-container" class="bg-gray-800 border-b border-gray-700 hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4">
+                    <div class="flex-1 mb-4 sm:mb-0">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm font-medium text-gray-300">Assessment Progress</span>
+                            <span class="text-sm text-gray-400"><span id="current-step">1</span> of <span id="total-steps">8</span></span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div id="progress-bar" class="progress-bar bg-blue-600 h-2 rounded-full" style="width: 12.5%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="sm:ml-8">
+                        <div class="text-sm font-medium text-gray-300 mb-2">Attention Level</div>
+                        <div class="flex items-center" id="attention-tracker">
+                            <div class="attention-indicator attention-high"></div>
+                            <div class="attention-indicator attention-high"></div>
+                            <div class="attention-indicator attention-medium"></div>
+                            <div class="attention-indicator attention-low"></div>
+                            <div class="attention-indicator attention-low"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard" class="section-content p-4 sm:p-6 lg:p-8">
+            <!-- Hero Section -->
+            <div class="bg-gradient-to-br from-purple-400 via-blue-400 to-indigo-500 rounded-2xl p-8 mb-8 text-white">
+                <div class="max-w-4xl">
+                    <h1 class="text-3xl sm:text-4xl font-bold mb-4">Welcome to EarlyMind</h1>
+                    <p class="text-lg sm:text-xl opacity-90 mb-6 max-w-2xl">
+                        Comprehensive AI-powered assessments for early detection of developmental differences in children. 
+                        Get insights, track progress, and support your child's unique journey.
+                    </p>
+                    <button onclick="showSection('autism-assessment')" class="bg-white text-indigo-600 px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors">
+                        Start Assessment
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200 rounded-xl p-6 shadow-sm hover:shadow-md transition-all duration-300 transform hover:scale-105">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-4">
+                            <span class="text-2xl">📊</span>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-bold text-gray-800">4</div>
+                            <div class="text-sm text-gray-600">Assessments</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-gradient-to-br from-green-50 to-green-100 border border-green-200 rounded-xl p-6 shadow-sm hover:shadow-md transition-all duration-300 transform hover:scale-105">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mr-4">
+                            <span class="text-2xl">✅</span>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-bold text-gray-800">2</div>
+                            <div class="text-sm text-gray-600">Completed</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-gradient-to-br from-purple-50 to-purple-100 border border-purple-200 rounded-xl p-6 shadow-sm hover:shadow-md transition-all duration-300 transform hover:scale-105">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mr-4">
+                            <span class="text-2xl">📈</span>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-bold text-gray-800">85%</div>
+                            <div class="text-sm text-gray-600">Avg Score</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-gradient-to-br from-gray-50 to-gray-100 border border-gray-200 rounded-xl p-6 shadow-sm hover:shadow-md transition-all duration-300 transform hover:scale-105">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mr-4">
+                            <span class="text-2xl">🎯</span>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-bold text-gray-800">3</div>
+                            <div class="text-sm text-gray-600">Recommendations</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Assessment Cards -->
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Available Assessments</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="assessment-card bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200 rounded-xl p-6 shadow-sm hover:shadow-md transition-all duration-300 transform hover:scale-105" onclick="showSection('autism-assessment')">
+                        <div class="w-16 h-16 bg-blue-100 rounded-xl flex items-center justify-center mb-4">
+                            <span class="text-3xl">🧩</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 text-gray-800">Autism Spectrum Assessment</h3>
+                        <p class="text-gray-600 mb-4">Comprehensive evaluation for early autism indicators through interactive activities and behavioral observations.</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-500 font-medium">⏱️ 15-20 minutes</span>
+                            <span class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300">Start</span>
+                        </div>
+                    </div>
+
+                    <div class="assessment-card bg-gradient-to-br from-green-50 to-green-100 border border-green-200 rounded-xl p-6 shadow-sm hover:shadow-md transition-all duration-300 transform hover:scale-105" onclick="showSection('dyscalculia-assessment')">
+                        <div class="w-16 h-16 bg-green-100 rounded-xl flex items-center justify-center mb-4">
+                            <span class="text-3xl">🔢</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 text-gray-800">Dyscalculia Detection</h3>
+                        <p class="text-gray-600 mb-4">Mathematical learning difficulty assessment through number recognition, counting, and basic operations.</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-500 font-medium">⏱️ 12-15 minutes</span>
+                            <span class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300">Start</span>
+                        </div>
+                    </div>
+
+                    <div class="assessment-card bg-gradient-to-br from-purple-50 to-purple-100 border border-purple-200 rounded-xl p-6 shadow-sm hover:shadow-md transition-all duration-300 transform hover:scale-105" onclick="showSection('speech-assessment')">
+                        <div class="w-16 h-16 bg-purple-100 rounded-xl flex items-center justify-center mb-4">
+                            <span class="text-3xl">🗣️</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 text-gray-800">Speech & Language</h3>
+                        <p class="text-gray-600 mb-4">Evaluate speech development and language skills with ADHD considerations and attention tracking.</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-500 font-medium">⏱️ 18-25 minutes</span>
+                            <span class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300">Start</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Analysis Dashboard -->
+            <div class="grid lg:grid-cols-2 gap-8 mb-8">
+                <!-- AI Insights -->
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center mr-3">
+                            <span class="text-purple-600">🤖</span>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-800">AI Analysis</h3>
+                            <p class="text-sm text-gray-600">Real-time insights powered by machine learning</p>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                            <div class="flex items-start">
+                                <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
+                                    <span class="text-blue-600 text-sm">💡</span>
+                                </div>
+                                <div>
+                                    <div class="font-medium text-blue-800 mb-1">Key Pattern Detected</div>
+                                    <div class="text-sm text-blue-700">Strong visual learning preference identified across assessments. Consider visual aids for optimal learning.</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                            <div class="flex items-start">
+                                <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
+                                    <span class="text-green-600 text-sm">🎯</span>
+                                </div>
+                                <div>
+                                    <div class="font-medium text-green-800 mb-1">Strength Area</div>
+                                    <div class="text-sm text-green-700">Excellent social communication skills. Above average for age group.</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-orange-50 border border-orange-200 rounded-lg p-4">
+                            <div class="flex items-start">
+                                <div class="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
+                                    <span class="text-orange-600 text-sm">📈</span>
+                                </div>
+                                <div>
+                                    <div class="font-medium text-orange-800 mb-1">Growth Opportunity</div>
+                                    <div class="text-sm text-orange-700">Attention span could benefit from structured activities. AI suggests 15-minute focused sessions.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showAIAnalysis()" class="w-full mt-4 bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                        View Full AI Analysis
+                    </button>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">Recent Activity</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center p-4 bg-gray-50 rounded-lg">
+                            <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-4">
+                                <span class="text-green-600">🤖</span>
+                            </div>
+                            <div class="flex-1">
+                                <div class="font-medium text-gray-800">AI Analysis Complete</div>
+                                <div class="text-sm text-gray-600">Autism assessment analyzed • 95% confidence • 30 min ago</div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center p-4 bg-gray-50 rounded-lg">
+                            <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-4">
+                                <span class="text-blue-600">📊</span>
+                            </div>
+                            <div class="flex-1">
+                                <div class="font-medium text-gray-800">Personalized Recommendations</div>
+                                <div class="text-sm text-gray-600">5 new AI-generated suggestions • 1 hour ago</div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center p-4 bg-gray-50 rounded-lg">
+                            <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center mr-4">
+                                <span class="text-purple-600">🎯</span>
+                            </div>
+                            <div class="flex-1">
+                                <div class="font-medium text-gray-800">Progress Tracking Updated</div>
+                                <div class="text-sm text-gray-600">Learning trajectory optimized • 2 hours ago</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Autism Assessment Section -->
+        <div id="autism-assessment" class="section-content hidden p-4 sm:p-6 lg:p-8">
+            <div id="autism-overview" class="fade-in">
+                <div class="text-center mb-8">
+                    <h1 class="text-3xl font-bold text-gray-800 mb-4">Autism Spectrum Assessment</h1>
+                    <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+                        This comprehensive assessment evaluates social communication, behavioral patterns, and sensory responses 
+                        to identify potential autism spectrum indicators through engaging, child-friendly activities.
+                    </p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6 mb-8">
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+                        <div class="w-16 h-16 bg-blue-100 rounded-xl flex items-center justify-center mb-4">
+                            <span class="text-3xl">👥</span>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">Social Communication</h3>
+                        <p class="text-gray-600 mb-4">Interactive scenarios to assess social understanding and communication preferences</p>
+                        <div class="flex items-center text-sm text-gray-500">
+                            <span class="mr-4">⏱️ 5-7 minutes</span>
+                            <span>🎯 Ages 2-8</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+                        <div class="w-16 h-16 bg-green-100 rounded-xl flex items-center justify-center mb-4">
+                            <span class="text-3xl">🔄</span>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">Behavioral Patterns</h3>
+                        <p class="text-gray-600 mb-4">Pattern recognition and repetitive behavior assessment through engaging games</p>
+                        <div class="flex items-center text-sm text-gray-500">
+                            <span class="mr-4">⏱️ 4-6 minutes</span>
+                            <span>🎯 Ages 3-9</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+                        <div class="w-16 h-16 bg-purple-100 rounded-xl flex items-center justify-center mb-4">
+                            <span class="text-3xl">👁️</span>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">Eye Contact & Attention</h3>
+                        <p class="text-gray-600 mb-4">Visual attention tracking and social gaze pattern evaluation</p>
+                        <div class="flex items-center text-sm text-gray-500">
+                            <span class="mr-4">⏱️ 3-5 minutes</span>
+                            <span>🎯 Ages 2-7</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+                        <div class="w-16 h-16 bg-orange-100 rounded-xl flex items-center justify-center mb-4">
+                            <span class="text-3xl">🎵</span>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">Sensory Processing</h3>
+                        <p class="text-gray-600 mb-4">Sound, visual, and tactile sensitivity assessment through interactive elements</p>
+                        <div class="flex items-center text-sm text-gray-500">
+                            <span class="mr-4">⏱️ 4-6 minutes</span>
+                            <span>🎯 Ages 3-8</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <button onclick="startAutismAssessment()" class="bg-gradient-to-r from-blue-800 to-gray-700 text-white px-8 py-4 rounded-xl font-semibold text-lg hover:from-blue-900 hover:to-gray-800 transition-all">
+                        Start Autism Assessment
+                    </button>
+                </div>
+            </div>
+
+            <!-- Autism Assessment Tasks -->
+            <div id="autism-social-task" class="hidden fade-in">
+                <div class="text-center mb-8">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Social Communication</h2>
+                    <p class="text-gray-600">Choose what you would do in this situation</p>
+                </div>
+
+                <div class="bg-white rounded-xl p-8 shadow-sm border border-gray-200 mb-8">
+                    <div class="text-center mb-8">
+                        <div class="w-48 h-48 bg-gradient-to-br from-blue-400 to-purple-500 rounded-xl flex items-center justify-center mx-auto mb-6">
+                            <span class="text-8xl">👋</span>
+                        </div>
+                        
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">A friend waves at you from across the playground</h3>
+                        
+                        <div class="grid md:grid-cols-2 gap-4 max-w-2xl mx-auto">
+                            <div class="assessment-card bg-gray-50 rounded-lg p-4 text-center" onclick="selectSocialResponse('wave')">
+                                <span class="text-4xl mb-2 block">👋</span>
+                                <span class="text-lg font-medium text-gray-800">Wave back</span>
+                            </div>
+                            <div class="assessment-card bg-gray-50 rounded-lg p-4 text-center" onclick="selectSocialResponse('ignore')">
+                                <span class="text-4xl mb-2 block">👀</span>
+                                <span class="text-lg font-medium text-gray-800">Look away</span>
+                            </div>
+                            <div class="assessment-card bg-gray-50 rounded-lg p-4 text-center" onclick="selectSocialResponse('approach')">
+                                <span class="text-4xl mb-2 block">🏃</span>
+                                <span class="text-lg font-medium text-gray-800">Go over to them</span>
+                            </div>
+                            <div class="assessment-card bg-gray-50 rounded-lg p-4 text-center" onclick="selectSocialResponse('continue')">
+                                <span class="text-4xl mb-2 block">🎮</span>
+                                <span class="text-lg font-medium text-gray-800">Continue playing</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <div id="autism-social-feedback" class="text-lg font-medium mb-4 h-8"></div>
+                    <button id="next-autism-social" onclick="nextAutismTask()" class="hidden bg-gradient-to-r from-blue-800 to-gray-700 text-white px-6 py-3 rounded-lg font-medium hover:from-blue-900 hover:to-gray-800 transition-all">
+                        Next Task
+                    </button>
+                </div>
+            </div>
+
+            <!-- Assessment Complete -->
+            <div id="autism-complete" class="hidden fade-in">
+                <div class="text-center mb-8">
+                    <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6 bounce-in">
+                        <span class="text-4xl">🎉</span>
+                    </div>
+                    <h2 class="text-3xl font-bold text-white mb-4">Assessment Complete!</h2>
+                    <p class="text-lg text-gray-300 max-w-2xl mx-auto">
+                        Great job! The autism spectrum assessment has been completed successfully. 
+                        Our AI is analyzing the results to provide detailed insights.
+                    </p>
+                </div>
+
+                <div class="grid lg:grid-cols-2 gap-8 mb-8">
+                    <!-- Assessment Summary -->
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-6">Assessment Summary</h3>
+                        
+                        <div class="space-y-6">
+                            <div>
+                                <h4 class="font-medium text-gray-800 mb-3">Areas Evaluated</h4>
+                                <div class="space-y-2">
+                                    <div class="flex items-center">
+                                        <span class="text-green-500 mr-2">✓</span>
+                                        <span class="text-gray-700">Social Communication</span>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <span class="text-green-500 mr-2">✓</span>
+                                        <span class="text-gray-700">Behavioral Patterns</span>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <span class="text-green-500 mr-2">✓</span>
+                                        <span class="text-gray-700">Eye Contact & Attention</span>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <span class="text-green-500 mr-2">✓</span>
+                                        <span class="text-gray-700">Sensory Processing</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <h4 class="font-medium text-gray-800 mb-3">Performance Metrics</h4>
+                                <div class="space-y-3">
+                                    <div>
+                                        <div class="flex justify-between text-sm mb-1">
+                                            <span class="text-gray-600">Social Engagement</span>
+                                            <span class="font-medium">78%</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 rounded-full h-2">
+                                            <div class="bg-blue-500 h-2 rounded-full" style="width: 78%"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between text-sm mb-1">
+                                            <span class="text-gray-600">Communication</span>
+                                            <span class="font-medium">85%</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 rounded-full h-2">
+                                            <div class="bg-green-500 h-2 rounded-full" style="width: 85%"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between text-sm mb-1">
+                                            <span class="text-gray-600">Behavioral Flexibility</span>
+                                            <span class="font-medium">72%</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 rounded-full h-2">
+                                            <div class="bg-purple-500 h-2 rounded-full" style="width: 72%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Analysis Results -->
+                    <div class="bg-gradient-to-br from-purple-50 to-blue-50 rounded-xl p-6 border border-purple-200">
+                        <div class="flex items-center mb-4">
+                            <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center mr-3">
+                                <span class="text-purple-600">🤖</span>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-semibold text-gray-800">AI Analysis</h3>
+                                <p class="text-sm text-purple-600">Confidence Level: 94%</p>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div class="bg-white rounded-lg p-4 border border-purple-100">
+                                <div class="flex items-start">
+                                    <div class="w-6 h-6 bg-green-100 rounded-full flex items-center justify-center mr-3 flex-shrink-0 mt-0.5">
+                                        <span class="text-green-600 text-xs">✓</span>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-gray-800 mb-1">Typical Development Pattern</div>
+                                        <div class="text-sm text-gray-600">Assessment results indicate typical developmental patterns for age group. No significant autism spectrum indicators detected.</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-white rounded-lg p-4 border border-purple-100">
+                                <div class="flex items-start">
+                                    <div class="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center mr-3 flex-shrink-0 mt-0.5">
+                                        <span class="text-blue-600 text-xs">💡</span>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-gray-800 mb-1">Key Strengths</div>
+                                        <div class="text-sm text-gray-600">Strong social communication skills and adaptive behavioral responses. Excellent eye contact and social engagement.</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-white rounded-lg p-4 border border-purple-100">
+                                <div class="flex items-start">
+                                    <div class="w-6 h-6 bg-orange-100 rounded-full flex items-center justify-center mr-3 flex-shrink-0 mt-0.5">
+                                        <span class="text-orange-600 text-xs">📋</span>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-gray-800 mb-1">Recommendations</div>
+                                        <div class="text-sm text-gray-600">Continue supporting social development through group activities. Monitor sensory preferences for optimal learning environment.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                        <button onclick="viewAutismResults()" class="bg-gradient-to-r from-blue-800 to-gray-700 text-white px-8 py-4 rounded-xl font-semibold hover:from-blue-900 hover:to-gray-800 transition-all">
+                            View Detailed Results
+                        </button>
+                        <button onclick="showSection('dashboard')" class="border-2 border-blue-800 text-blue-800 px-8 py-4 rounded-xl font-semibold hover:bg-blue-50 transition-colors">
+                            Return to Dashboard
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dyscalculia Assessment Section -->
+        <div id="dyscalculia-assessment" class="section-content hidden p-4 sm:p-6 lg:p-8 bg-gray-900">
+            <div id="dyscalculia-overview" class="fade-in">
+                <div class="text-center mb-8">
+                    <h1 class="text-3xl font-bold text-gray-800 mb-4">Dyscalculia Detection Assessment</h1>
+                    <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+                        This comprehensive assessment evaluates mathematical understanding through fun, interactive activities. 
+                        Each task is designed to identify potential indicators of dyscalculia.
+                    </p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6 mb-8">
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+                        <div class="w-16 h-16 bg-blue-100 rounded-xl flex items-center justify-center mb-4">
+                            <span class="text-3xl">🔢</span>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">Number Recognition</h3>
+                        <p class="text-gray-600 mb-4">Identify and match numbers in different formats and contexts</p>
+                        <div class="flex items-center text-sm text-gray-500">
+                            <span class="mr-4">⏱️ 3-5 minutes</span>
+                            <span>🎯 Ages 4-8</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+                        <div class="w-16 h-16 bg-green-100 rounded-xl flex items-center justify-center mb-4">
+                            <span class="text-3xl">🧮</span>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">Counting & Quantity</h3>
+                        <p class="text-gray-600 mb-4">Count objects and understand quantity relationships</p>
+                        <div class="flex items-center text-sm text-gray-500">
+                            <span class="mr-4">⏱️ 4-6 minutes</span>
+                            <span>🎯 Ages 3-7</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+                        <div class="w-16 h-16 bg-purple-100 rounded-xl flex items-center justify-center mb-4">
+                            <span class="text-3xl">➕</span>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">Basic Operations</h3>
+                        <p class="text-gray-600 mb-4">Simple addition and subtraction with visual aids</p>
+                        <div class="flex items-center text-sm text-gray-500">
+                            <span class="mr-4">⏱️ 5-7 minutes</span>
+                            <span>🎯 Ages 5-9</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+                        <div class="w-16 h-16 bg-orange-100 rounded-xl flex items-center justify-center mb-4">
+                            <span class="text-3xl">📏</span>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">Number Patterns</h3>
+                        <p class="text-gray-600 mb-4">Recognize sequences and mathematical patterns</p>
+                        <div class="flex items-center text-sm text-gray-500">
+                            <span class="mr-4">⏱️ 4-6 minutes</span>
+                            <span>🎯 Ages 6-10</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <button onclick="startDyscalculiaAssessment()" class="bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-8 py-4 rounded-xl font-semibold text-lg hover:from-indigo-600 hover:to-purple-700 transition-all">
+                        Start Assessment
+                    </button>
+                </div>
+            </div>
+
+            <!-- Number Recognition Task -->
+            <div id="dyscalculia-number-task" class="hidden fade-in">
+                <div class="text-center mb-8">
+                    <h2 class="text-2xl font-bold text-white mb-2">Number Recognition</h2>
+                    <p class="text-gray-300">Click on the number <span id="target-number" class="font-bold text-purple-400 text-xl">5</span></p>
+                </div>
+
+                <div class="grid grid-cols-3 md:grid-cols-4 gap-4 max-w-2xl mx-auto mb-8">
+                    <div class="number-card bg-white rounded-xl p-6 text-center shadow-sm border border-gray-200" data-number="3">
+                        <span class="text-4xl font-bold text-gray-800">3</span>
+                    </div>
+                    <div class="number-card bg-white rounded-xl p-6 text-center shadow-sm border border-gray-200" data-number="7">
+                        <span class="text-4xl font-bold text-gray-800">7</span>
+                    </div>
+                    <div class="number-card bg-white rounded-xl p-6 text-center shadow-sm border border-gray-200" data-number="5">
+                        <span class="text-4xl font-bold text-gray-800">5</span>
+                    </div>
+                    <div class="number-card bg-white rounded-xl p-6 text-center shadow-sm border border-gray-200" data-number="2">
+                        <span class="text-4xl font-bold text-gray-800">2</span>
+                    </div>
+                    <div class="number-card bg-white rounded-xl p-6 text-center shadow-sm border border-gray-200" data-number="9">
+                        <span class="text-4xl font-bold text-gray-800">9</span>
+                    </div>
+                    <div class="number-card bg-white rounded-xl p-6 text-center shadow-sm border border-gray-200" data-number="1">
+                        <span class="text-4xl font-bold text-gray-800">1</span>
+                    </div>
+                    <div class="number-card bg-white rounded-xl p-6 text-center shadow-sm border border-gray-200" data-number="6">
+                        <span class="text-4xl font-bold text-gray-800">6</span>
+                    </div>
+                    <div class="number-card bg-white rounded-xl p-6 text-center shadow-sm border border-gray-200" data-number="4">
+                        <span class="text-4xl font-bold text-gray-800">4</span>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <div id="dyscalculia-feedback" class="text-lg font-medium mb-4 h-8"></div>
+                    <button id="next-dyscalculia" onclick="nextDyscalculiaTask()" class="hidden bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-6 py-3 rounded-lg font-medium hover:from-indigo-600 hover:to-purple-700 transition-all">
+                        Next Task
+                    </button>
+                </div>
+            </div>
+
+            <!-- Counting Task -->
+            <div id="dyscalculia-counting-task" class="hidden fade-in">
+                <div class="text-center mb-8">
+                    <h2 class="text-2xl font-bold text-white mb-2">Counting Objects</h2>
+                    <p class="text-gray-300">Count the apples and click on the correct number</p>
+                </div>
+
+                <div class="bg-white rounded-xl p-8 shadow-sm border border-gray-200 mb-8">
+                    <div class="text-center mb-6">
+                        <div id="counting-objects" class="flex flex-wrap justify-center gap-3 mb-6">
+                            <!-- Objects will be generated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-4 gap-4 max-w-md mx-auto">
+                        <div class="number-card bg-gray-50 rounded-lg p-4 text-center" data-count="3">
+                            <span class="text-2xl font-bold text-gray-800">3</span>
+                        </div>
+                        <div class="number-card bg-gray-50 rounded-lg p-4 text-center" data-count="5">
+                            <span class="text-2xl font-bold text-gray-800">5</span>
+                        </div>
+                        <div class="number-card bg-gray-50 rounded-lg p-4 text-center" data-count="7">
+                            <span class="text-2xl font-bold text-gray-800">7</span>
+                        </div>
+                        <div class="number-card bg-gray-50 rounded-lg p-4 text-center" data-count="4">
+                            <span class="text-2xl font-bold text-gray-800">4</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <div id="counting-feedback" class="text-lg font-medium mb-4 h-8"></div>
+                    <button id="next-counting" onclick="nextDyscalculiaTask()" class="hidden bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-6 py-3 rounded-lg font-medium hover:from-indigo-600 hover:to-purple-700 transition-all">
+                        Complete Assessment
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dyscalculia Complete -->
+            <div id="dyscalculia-complete" class="hidden fade-in">
+                <div class="text-center mb-8">
+                    <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6 bounce-in">
+                        <span class="text-4xl">🎉</span>
+                    </div>
+                    <h2 class="text-3xl font-bold text-white mb-4">Assessment Complete!</h2>
+                    <p class="text-lg text-gray-300 max-w-2xl mx-auto">
+                        Great job! The dyscalculia assessment has been completed successfully. 
+                        Our AI is now analyzing the results to provide detailed insights.
+                    </p>
+                </div>
+
+                <div class="grid lg:grid-cols-2 gap-8 mb-8">
+                    <!-- Assessment Summary -->
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-6">Assessment Summary</h3>
+                        
+                        <div class="space-y-6">
+                            <div>
+                                <h4 class="font-medium text-gray-800 mb-3">Tasks Completed</h4>
+                                <div class="space-y-2">
+                                    <div class="flex items-center">
+                                        <span class="text-green-500 mr-2">✓</span>
+                                        <span class="text-gray-700">Number Recognition</span>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <span class="text-green-500 mr-2">✓</span>
+                                        <span class="text-gray-700">Counting & Quantity</span>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <span class="text-green-500 mr-2">✓</span>
+                                        <span class="text-gray-700">Basic Operations</span>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <span class="text-green-500 mr-2">✓</span>
+                                        <span class="text-gray-700">Number Patterns</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <h4 class="font-medium text-gray-800 mb-3">Performance Metrics</h4>
+                                <div class="space-y-3">
+                                    <div>
+                                        <div class="flex justify-between text-sm mb-1">
+                                            <span class="text-gray-600">Accuracy</span>
+                                            <span class="font-medium">85%</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 rounded-full h-2">
+                                            <div class="bg-green-500 h-2 rounded-full" style="width: 85%"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between text-sm mb-1">
+                                            <span class="text-gray-600">Response Time</span>
+                                            <span class="font-medium">Good</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 rounded-full h-2">
+                                            <div class="bg-blue-500 h-2 rounded-full" style="width: 75%"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between text-sm mb-1">
+                                            <span class="text-gray-600">Engagement</span>
+                                            <span class="font-medium">Excellent</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 rounded-full h-2">
+                                            <div class="bg-purple-500 h-2 rounded-full" style="width: 95%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Analysis Results -->
+                    <div class="bg-gradient-to-br from-green-50 to-blue-50 rounded-xl p-6 border border-green-200">
+                        <div class="flex items-center mb-4">
+                            <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center mr-3">
+                                <span class="text-green-600">🤖</span>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-semibold text-gray-800">AI Analysis</h3>
+                                <p class="text-sm text-green-600">Confidence Level: 92%</p>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div class="bg-white rounded-lg p-4 border border-green-100">
+                                <div class="flex items-start">
+                                    <div class="w-6 h-6 bg-green-100 rounded-full flex items-center justify-center mr-3 flex-shrink-0 mt-0.5">
+                                        <span class="text-green-600 text-xs">✓</span>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-gray-800 mb-1">No Dyscalculia Indicators</div>
+                                        <div class="text-sm text-gray-600">Mathematical skills are developing appropriately for age. No significant learning difficulties detected in numerical processing.</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-white rounded-lg p-4 border border-green-100">
+                                <div class="flex items-start">
+                                    <div class="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center mr-3 flex-shrink-0 mt-0.5">
+                                        <span class="text-blue-600 text-xs">🎯</span>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-gray-800 mb-1">Mathematical Strengths</div>
+                                        <div class="text-sm text-gray-600">Strong number recognition and counting abilities. Shows good understanding of quantity relationships and basic operations.</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-white rounded-lg p-4 border border-green-100">
+                                <div class="flex items-start">
+                                    <div class="w-6 h-6 bg-orange-100 rounded-full flex items-center justify-center mr-3 flex-shrink-0 mt-0.5">
+                                        <span class="text-orange-600 text-xs">📚</span>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-gray-800 mb-1">Learning Recommendations</div>
+                                        <div class="text-sm text-gray-600">Continue building on strong foundation with pattern recognition games and visual math activities. Introduce more complex operations gradually.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                        <button onclick="viewDyscalculiaResults()" class="bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-8 py-4 rounded-xl font-semibold hover:from-indigo-600 hover:to-purple-700 transition-all">
+                            View Detailed Results
+                        </button>
+                        <button onclick="showSection('dashboard')" class="border-2 border-indigo-600 text-indigo-600 px-8 py-4 rounded-xl font-semibold hover:bg-indigo-50 transition-colors">
+                            Return to Dashboard
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Speech Assessment Section -->
+        <div id="speech-assessment" class="section-content hidden p-4 sm:p-6 lg:p-8 bg-gray-900">
+            <div id="speech-overview" class="fade-in">
+                <div class="text-center mb-8">
+                    <h1 class="text-3xl font-bold text-white mb-4">Speech & Language Assessment</h1>
+                    <p class="text-lg text-gray-300 max-w-2xl mx-auto">
+                        This specialized assessment evaluates speech development, language comprehension, and attention patterns 
+                        to identify potential delays and ADHD indicators through engaging, interactive activities.
+                    </p>
+                </div>
+
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+                        <div class="w-16 h-16 bg-blue-100 rounded-xl flex items-center justify-center mb-4">
+                            <span class="text-3xl">🗣️</span>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-2">Speech Sounds</h3>
+                        <p class="text-gray-600 text-sm mb-3">Articulation and pronunciation assessment</p>
+                        <div class="flex items-center text-xs text-gray-500">
+                            <span class="mr-3">⏱️ 4-6 min</span>
+                            <span>🎯 Ages 3-7</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+                        <div class="w-16 h-16 bg-green-100 rounded-xl flex items-center justify-center mb-4">
+                            <span class="text-3xl">👂</span>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-2">Listening Skills</h3>
+                        <p class="text-gray-600 text-sm mb-3">Following directions and comprehension</p>
+                        <div class="flex items-center text-xs text-gray-500">
+                            <span class="mr-3">⏱️ 5-7 min</span>
+                            <span>🎯 Ages 4-8</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+                        <div class="w-16 h-16 bg-purple-100 rounded-xl flex items-center justify-center mb-4">
+                            <span class="text-3xl">💭</span>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-2">Vocabulary</h3>
+                        <p class="text-gray-600 text-sm mb-3">Word knowledge and usage assessment</p>
+                        <div class="flex items-center text-xs text-gray-500">
+                            <span class="mr-3">⏱️ 6-8 min</span>
+                            <span>🎯 Ages 3-9</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+                        <div class="w-16 h-16 bg-orange-100 rounded-xl flex items-center justify-center mb-4">
+                            <span class="text-3xl">🎯</span>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-2">Attention Focus</h3>
+                        <p class="text-gray-600 text-sm mb-3">Sustained attention and focus tracking</p>
+                        <div class="flex items-center text-xs text-gray-500">
+                            <span class="mr-3">⏱️ 3-5 min</span>
+                            <span>🎯 Ages 4-10</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+                        <div class="w-16 h-16 bg-red-100 rounded-xl flex items-center justify-center mb-4">
+                            <span class="text-3xl">🏃</span>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-2">Impulse Control</h3>
+                        <p class="text-gray-600 text-sm mb-3">Response inhibition and self-regulation</p>
+                        <div class="flex items-center text-xs text-gray-500">
+                            <span class="mr-3">⏱️ 4-6 min</span>
+                            <span>🎯 Ages 5-10</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+                        <div class="w-16 h-16 bg-yellow-100 rounded-xl flex items-center justify-center mb-4">
+                            <span class="text-3xl">🧩</span>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-2">Language Structure</h3>
+                        <p class="text-gray-600 text-sm mb-3">Grammar and sentence formation</p>
+                        <div class="flex items-center text-xs text-gray-500">
+                            <span class="mr-3">⏱️ 5-7 min</span>
+                            <span>🎯 Ages 4-9</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-blue-50 border border-blue-200 rounded-xl p-6 mb-8">
+                    <div class="flex items-start">
+                        <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-4 flex-shrink-0">
+                            <span class="text-blue-600 text-xl">ℹ️</span>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-blue-800 mb-2">ADHD-Informed Assessment</h4>
+                            <p class="text-blue-700 text-sm">
+                                This assessment is specially designed to accommodate children with attention challenges. 
+                                Activities are shorter, more engaging, and include built-in attention tracking to provide 
+                                accurate results even for children with ADHD symptoms.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <button onclick="startSpeechAssessment()" class="bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-8 py-4 rounded-xl font-semibold text-lg hover:from-indigo-600 hover:to-purple-700 transition-all">
+                        Start Assessment
+                    </button>
+                </div>
+            </div>
+
+            <!-- Speech Sounds Task -->
+            <div id="speech-sounds-task" class="hidden fade-in">
+                <div class="text-center mb-8">
+                    <h2 class="text-2xl font-bold text-white mb-2">Speech Sounds</h2>
+                    <p class="text-gray-300">Listen carefully and repeat the word you hear</p>
+                </div>
+
+                <div class="bg-white rounded-xl p-8 shadow-sm border border-gray-200 mb-8">
+                    <div class="text-center mb-8">
+                        <div class="w-32 h-32 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <span class="text-6xl">🎧</span>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <h3 class="text-xl font-semibold text-gray-800 mb-2">Listen and Repeat</h3>
+                            <p class="text-gray-600 mb-4">Word: <span id="target-word" class="font-bold text-purple-600 text-lg">"Butterfly"</span></p>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row justify-center gap-4 mb-6">
+                            <button id="play-word" onclick="playWord()" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-medium transition-colors">
+                                🔊 Play Word
+                            </button>
+                            <button id="record-speech" onclick="toggleRecording()" class="bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-lg font-medium transition-colors">
+                                🎤 Record Your Voice
+                            </button>
+                        </div>
+
+                        <div id="recording-indicator" class="hidden mb-6">
+                            <div class="flex justify-center items-center">
+                                <div class="voice-wave"></div>
+                                <div class="voice-wave"></div>
+                                <div class="voice-wave"></div>
+                                <div class="voice-wave"></div>
+                                <div class="voice-wave"></div>
+                            </div>
+                            <p class="text-red-600 font-medium mt-2">Recording... Say "Butterfly"</p>
+                        </div>
+
+                        <div id="speech-feedback" class="text-lg font-medium h-8"></div>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <button id="next-speech" onclick="nextSpeechTask()" class="hidden gradient-bg text-white px-6 py-3 rounded-lg font-medium">
+                        Next Task
+                    </button>
+                </div>
+            </div>
+
+            <!-- Attention Focus Game -->
+            <div id="attention-focus-task" class="hidden fade-in">
+                <div class="text-center mb-8">
+                    <h2 class="text-2xl font-bold text-white mb-2">Attention Focus Game</h2>
+                    <p class="text-gray-300">Click on the <span class="font-bold text-yellow-400">yellow</span> animals as quickly as you can!</p>
+                </div>
+
+                <div class="bg-white rounded-xl p-8 shadow-sm border border-gray-200 mb-8">
+                    <div class="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-gray-800">Score</div>
+                            <div id="attention-score" class="text-3xl font-bold text-purple-600">0</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-gray-800">Time</div>
+                            <div id="attention-timer" class="text-3xl font-bold text-blue-600">30</div>
+                        </div>
+                    </div>
+
+                    <div id="attention-game-area" class="grid grid-cols-4 gap-4 mb-6">
+                        <!-- Game items will be generated by JavaScript -->
+                    </div>
+
+                    <div class="text-center">
+                        <button id="start-attention-game" onclick="startAttentionGame()" class="bg-yellow-500 hover:bg-yellow-600 text-white px-8 py-4 rounded-xl font-semibold text-lg transition-colors">
+                            Start Game
+                        </button>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <div id="attention-feedback" class="text-lg font-medium mb-4 h-8"></div>
+                    <button id="next-attention" onclick="nextSpeechTask()" class="hidden gradient-bg text-white px-6 py-3 rounded-lg font-medium">
+                        Complete Assessment
+                    </button>
+                </div>
+            </div>
+
+            <!-- Speech Complete -->
+            <div id="speech-complete" class="hidden fade-in">
+                <div class="text-center mb-8">
+                    <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6 bounce-in">
+                        <span class="text-4xl">🎉</span>
+                    </div>
+                    <h2 class="text-3xl font-bold text-white mb-4">Assessment Complete!</h2>
+                    <p class="text-lg text-gray-300 max-w-2xl mx-auto">
+                        Excellent work! The speech and language assessment has been completed successfully. 
+                        Our AI is analyzing the results to provide comprehensive insights.
+                    </p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-8 mb-8">
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Assessment Results</h3>
+                        
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-700">Speech Clarity</span>
+                                <div class="flex items-center">
+                                    <div class="w-24 h-2 bg-gray-200 rounded-full mr-2">
+                                        <div class="bg-green-500 h-2 rounded-full" style="width: 85%"></div>
+                                    </div>
+                                    <span class="text-sm font-medium text-gray-600">85%</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-700">Vocabulary Level</span>
+                                <div class="flex items-center">
+                                    <div class="w-24 h-2 bg-gray-200 rounded-full mr-2">
+                                        <div class="bg-blue-500 h-2 rounded-full" style="width: 78%"></div>
+                                    </div>
+                                    <span class="text-sm font-medium text-gray-600">78%</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-700">Listening Skills</span>
+                                <div class="flex items-center">
+                                    <div class="w-24 h-2 bg-gray-200 rounded-full mr-2">
+                                        <div class="bg-purple-500 h-2 rounded-full" style="width: 92%"></div>
+                                    </div>
+                                    <span class="text-sm font-medium text-gray-600">92%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Attention Metrics</h3>
+                        
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-700">Sustained Attention</span>
+                                <div class="flex items-center">
+                                    <div class="w-24 h-2 bg-gray-200 rounded-full mr-2">
+                                        <div class="bg-yellow-500 h-2 rounded-full" style="width: 65%"></div>
+                                    </div>
+                                    <span class="text-sm font-medium text-gray-600">65%</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-700">Impulse Control</span>
+                                <div class="flex items-center">
+                                    <div class="w-24 h-2 bg-gray-200 rounded-full mr-2">
+                                        <div class="bg-orange-500 h-2 rounded-full" style="width: 58%"></div>
+                                    </div>
+                                    <span class="text-sm font-medium text-gray-600">58%</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-700">Task Completion</span>
+                                <div class="flex items-center">
+                                    <div class="w-24 h-2 bg-gray-200 rounded-full mr-2">
+                                        <div class="bg-green-500 h-2 rounded-full" style="width: 88%"></div>
+                                    </div>
+                                    <span class="text-sm font-medium text-gray-600">88%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Analysis for Speech Assessment -->
+                <div class="bg-gradient-to-br from-orange-50 to-yellow-50 rounded-xl p-6 border border-orange-200 mb-8">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center mr-3">
+                            <span class="text-orange-600">🤖</span>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-800">AI Analysis & ADHD Assessment</h3>
+                            <p class="text-sm text-orange-600">Confidence Level: 89% • ADHD Indicators: Mild</p>
+                        </div>
+                    </div>
+                    
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="space-y-4">
+                            <div class="bg-white rounded-lg p-4 border border-orange-100">
+                                <div class="flex items-start">
+                                    <div class="w-6 h-6 bg-green-100 rounded-full flex items-center justify-center mr-3 flex-shrink-0 mt-0.5">
+                                        <span class="text-green-600 text-xs">✓</span>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-gray-800 mb-1">Speech Development</div>
+                                        <div class="text-sm text-gray-600">Age-appropriate speech clarity and vocabulary. No significant delays detected.</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-white rounded-lg p-4 border border-orange-100">
+                                <div class="flex items-start">
+                                    <div class="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center mr-3 flex-shrink-0 mt-0.5">
+                                        <span class="text-blue-600 text-xs">👂</span>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-gray-800 mb-1">Listening Skills</div>
+                                        <div class="text-sm text-gray-600">Strong comprehension abilities. Follows multi-step instructions well.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div class="bg-white rounded-lg p-4 border border-orange-100">
+                                <div class="flex items-start">
+                                    <div class="w-6 h-6 bg-yellow-100 rounded-full flex items-center justify-center mr-3 flex-shrink-0 mt-0.5">
+                                        <span class="text-yellow-600 text-xs">⚠️</span>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-gray-800 mb-1">Attention Patterns</div>
+                                        <div class="text-sm text-gray-600">Mild attention challenges observed. Shorter task durations recommended.</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-white rounded-lg p-4 border border-orange-100">
+                                <div class="flex items-start">
+                                    <div class="w-6 h-6 bg-purple-100 rounded-full flex items-center justify-center mr-3 flex-shrink-0 mt-0.5">
+                                        <span class="text-purple-600 text-xs">🎯</span>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-gray-800 mb-1">Recommendations</div>
+                                        <div class="text-sm text-gray-600">Structured activities with visual cues. Consider ADHD-friendly learning strategies.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                        <button onclick="viewSpeechResults()" class="gradient-bg text-white px-8 py-4 rounded-xl font-semibold hover:opacity-90 transition-opacity">
+                            View Detailed Report
+                        </button>
+                        <button onclick="showSection('dashboard')" class="border-2 border-purple-600 text-purple-600 px-8 py-4 rounded-xl font-semibold hover:bg-purple-50 transition-colors">
+                            Return to Dashboard
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Section -->
+        <div id="reports" class="section-content hidden p-4 sm:p-6 lg:p-8 bg-gray-900">
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-white mb-4">Assessment Reports</h1>
+                <p class="text-lg text-gray-300">View and download comprehensive assessment reports and recommendations.</p>
+            </div>
+
+            <div class="grid gap-6">
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4">
+                        <div class="flex-1">
+                            <div class="flex items-center mb-2">
+                                <h3 class="text-xl font-semibold text-gray-800 mr-3">Autism Spectrum Assessment Report</h3>
+                                <div class="flex items-center bg-purple-100 text-purple-700 px-2 py-1 rounded-full text-xs font-medium">
+                                    <span class="mr-1">🤖</span>
+                                    AI Analyzed
+                                </div>
+                            </div>
+                            <p class="text-gray-600 text-sm">Completed on March 15, 2024 • AI Confidence: 94%</p>
+                        </div>
+                        <div class="flex gap-2 mt-4 sm:mt-0">
+                            <button onclick="showAIAnalysis('autism')" class="bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                                🤖 AI Analysis
+                            </button>
+                            <button class="bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                                View Report
+                            </button>
+                            <button class="border border-gray-300 hover:bg-gray-50 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                                Download PDF
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid sm:grid-cols-4 gap-4 text-sm">
+                        <div>
+                            <span class="text-gray-600">Social Communication:</span>
+                            <span class="font-medium ml-2 text-green-600">85%</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-600">Behavioral Patterns:</span>
+                            <span class="font-medium ml-2 text-blue-600">72%</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-600">Sensory Processing:</span>
+                            <span class="font-medium ml-2 text-purple-600">76%</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-600">AI Result:</span>
+                            <span class="font-medium ml-2 text-green-600">Typical Development</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4">
+                        <div class="flex-1">
+                            <div class="flex items-center mb-2">
+                                <h3 class="text-xl font-semibold text-gray-800 mr-3">Dyscalculia Assessment Report</h3>
+                                <div class="flex items-center bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs font-medium">
+                                    <span class="mr-1">🤖</span>
+                                    AI Analyzed
+                                </div>
+                            </div>
+                            <p class="text-gray-600 text-sm">Completed on March 12, 2024 • AI Confidence: 92%</p>
+                        </div>
+                        <div class="flex gap-2 mt-4 sm:mt-0">
+                            <button onclick="showAIAnalysis('dyscalculia')" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                                🤖 AI Analysis
+                            </button>
+                            <button class="bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                                View Report
+                            </button>
+                            <button class="border border-gray-300 hover:bg-gray-50 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                                Download PDF
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid sm:grid-cols-4 gap-4 text-sm">
+                        <div>
+                            <span class="text-gray-600">Number Recognition:</span>
+                            <span class="font-medium ml-2 text-green-600">90%</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-600">Counting Skills:</span>
+                            <span class="font-medium ml-2 text-blue-600">82%</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-600">Basic Operations:</span>
+                            <span class="font-medium ml-2 text-purple-600">83%</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-600">AI Result:</span>
+                            <span class="font-medium ml-2 text-green-600">No Indicators</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Add Speech Assessment Report -->
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4">
+                        <div class="flex-1">
+                            <div class="flex items-center mb-2">
+                                <h3 class="text-xl font-semibold text-gray-800 mr-3">Speech & Language Assessment Report</h3>
+                                <div class="flex items-center bg-orange-100 text-orange-700 px-2 py-1 rounded-full text-xs font-medium">
+                                    <span class="mr-1">🤖</span>
+                                    AI Analyzed
+                                </div>
+                            </div>
+                            <p class="text-gray-600 text-sm">Completed on March 10, 2024 • AI Confidence: 89%</p>
+                        </div>
+                        <div class="flex gap-2 mt-4 sm:mt-0">
+                            <button onclick="showAIAnalysis('speech')" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                                🤖 AI Analysis
+                            </button>
+                            <button class="bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                                View Report
+                            </button>
+                            <button class="border border-gray-300 hover:bg-gray-50 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                                Download PDF
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid sm:grid-cols-4 gap-4 text-sm">
+                        <div>
+                            <span class="text-gray-600">Speech Clarity:</span>
+                            <span class="font-medium ml-2 text-green-600">85%</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-600">Vocabulary:</span>
+                            <span class="font-medium ml-2 text-blue-600">78%</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-600">Attention Score:</span>
+                            <span class="font-medium ml-2 text-yellow-600">65%</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-600">AI Result:</span>
+                            <span class="font-medium ml-2 text-orange-600">Mild ADHD Indicators</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Child Profile Section -->
+        <div id="child-profile" class="section-content hidden p-4 sm:p-6 lg:p-8 bg-gray-900">
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-white mb-4">Child Profile</h1>
+                <p class="text-lg text-gray-300">Manage your child's personal information and assessment history.</p>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Profile Card -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200 text-center">
+                        <div class="w-24 h-24 bg-gradient-to-br from-purple-400 to-blue-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-white text-3xl font-bold">EJ</span>
+                        </div>
+                        <h2 class="text-2xl font-bold text-gray-800 mb-2">Emma Johnson</h2>
+                        <p class="text-gray-600 mb-4">Age 7 • Female</p>
+                        <div class="flex items-center justify-center text-sm text-gray-500 mb-6">
+                            <span class="mr-2">🎂</span>
+                            <span>Born March 15, 2017</span>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between text-sm">
+                                <span class="text-gray-600">Assessments Completed</span>
+                                <span class="font-medium text-purple-600">3</span>
+                            </div>
+                            <div class="flex items-center justify-between text-sm">
+                                <span class="text-gray-600">AI Analysis Status</span>
+                                <span class="flex items-center text-green-600">
+                                    <div class="w-2 h-2 bg-green-400 rounded-full mr-1"></div>
+                                    Active
+                                </span>
+                            </div>
+                            <div class="flex items-center justify-between text-sm">
+                                <span class="text-gray-600">Last Assessment</span>
+                                <span class="font-medium text-gray-800">2 days ago</span>
+                            </div>
+                        </div>
+                        
+                        <button class="w-full mt-6 bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                            Edit Profile
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Profile Details -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Personal Information -->
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-xl font-semibold text-gray-800">Personal Information</h3>
+                            <button class="text-purple-600 hover:text-purple-700 font-medium text-sm">Edit</button>
+                        </div>
+                        
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                                <div class="text-gray-800 font-medium">Emma Rose Johnson</div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Date of Birth</label>
+                                <div class="text-gray-800 font-medium">March 15, 2017</div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Gender</label>
+                                <div class="text-gray-800 font-medium">Female</div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Current Age</label>
+                                <div class="text-gray-800 font-medium">7 years, 2 months</div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">School Grade</label>
+                                <div class="text-gray-800 font-medium">2nd Grade</div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Primary Language</label>
+                                <div class="text-gray-800 font-medium">English</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Assessment History -->
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-6">Assessment History</h3>
+                        
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center mr-4">
+                                        <span class="text-purple-600">🧩</span>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-gray-800">Autism Spectrum Assessment</div>
+                                        <div class="text-sm text-gray-600">Completed March 15, 2024</div>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-sm font-medium text-green-600">Typical Development</div>
+                                    <div class="text-xs text-gray-500">AI Confidence: 94%</div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center mr-4">
+                                        <span class="text-green-600">🔢</span>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-gray-800">Dyscalculia Assessment</div>
+                                        <div class="text-sm text-gray-600">Completed March 12, 2024</div>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-sm font-medium text-green-600">No Indicators</div>
+                                    <div class="text-xs text-gray-500">AI Confidence: 92%</div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center mr-4">
+                                        <span class="text-orange-600">🗣️</span>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-gray-800">Speech & Language Assessment</div>
+                                        <div class="text-sm text-gray-600">Completed March 10, 2024</div>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-sm font-medium text-orange-600">Mild ADHD Indicators</div>
+                                    <div class="text-xs text-gray-500">AI Confidence: 89%</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Insights Summary -->
+                    <div class="bg-gradient-to-br from-purple-50 to-blue-50 rounded-xl p-6 border border-purple-200">
+                        <div class="flex items-center mb-4">
+                            <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center mr-3">
+                                <span class="text-purple-600">🤖</span>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-semibold text-gray-800">AI Profile Summary</h3>
+                                <p class="text-sm text-purple-600">Personalized insights based on all assessments</p>
+                            </div>
+                        </div>
+                        
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="bg-white rounded-lg p-4 border border-purple-100">
+                                <div class="font-medium text-gray-800 mb-2">🎯 Key Strengths</div>
+                                <ul class="text-sm text-gray-600 space-y-1">
+                                    <li>• Excellent social communication</li>
+                                    <li>• Strong mathematical foundation</li>
+                                    <li>• Visual learning preference</li>
+                                </ul>
+                            </div>
+                            <div class="bg-white rounded-lg p-4 border border-purple-100">
+                                <div class="font-medium text-gray-800 mb-2">📈 Growth Areas</div>
+                                <ul class="text-sm text-gray-600 space-y-1">
+                                    <li>• Attention span support</li>
+                                    <li>• Structured activity breaks</li>
+                                    <li>• Movement-based learning</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Section -->
+        <div id="settings" class="section-content hidden p-4 sm:p-6 lg:p-8 bg-gray-900">
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-white mb-4">Settings</h1>
+                <p class="text-lg text-gray-300">Manage your account and assessment preferences.</p>
+            </div>
+
+            <div class="grid gap-6">
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">Child Information</h3>
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Child's Name</label>
+                            <input type="text" value="Emma Johnson" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Age</label>
+                            <input type="number" value="7" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Date of Birth</label>
+                            <input type="date" value="2017-03-15" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Gender</label>
+                            <select class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                                <option>Female</option>
+                                <option>Male</option>
+                                <option>Other</option>
+                                <option>Prefer not to say</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="mt-4 bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-lg font-medium transition-colors">
+                        Save Changes
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">Assessment Preferences</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div class="font-medium text-gray-800">Audio Instructions</div>
+                                <div class="text-sm text-gray-600">Enable spoken instructions during assessments</div>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" checked class="sr-only peer">
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-purple-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                            </label>
+                        </div>
+                        
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div class="font-medium text-gray-800">Progress Notifications</div>
+                                <div class="text-sm text-gray-600">Receive updates on assessment completion</div>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" checked class="sr-only peer">
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-purple-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentSection = 'dashboard';
+        let currentAssessmentTask = 0;
+        let currentStep = 1;
+        let totalSteps = 8;
+        let isRecording = false;
+        let attentionScore = 0;
+        let attentionTimer = 30;
+        let attentionGameActive = false;
+        let targetNumber = 5;
+        let correctCount = 5;
+        let correctVocabWord = 'elephant';
+        const animals = ['🐘', '🦒', '🦁', '🐵', '🐯', '🐼', '🦓', '🦏'];
+        const colors = ['bg-red-400', 'bg-blue-400', 'bg-green-400', 'bg-yellow-400', 'bg-purple-400', 'bg-pink-400'];
+
+        // Navigation functions
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.section-content').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionId).classList.remove('hidden');
+            
+            // Update navigation
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Find and activate the correct nav link
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                if (link.onclick && link.onclick.toString().includes(sectionId)) {
+                    link.classList.add('active');
+                }
+            });
+            
+            // Update page title
+            const titles = {
+                'dashboard': 'Dashboard',
+                'autism-assessment': 'Autism Assessment',
+                'dyscalculia-assessment': 'Dyscalculia Assessment',
+                'speech-assessment': 'Speech & Language Assessment',
+                'reports': 'Reports',
+                'child-profile': 'Child Profile',
+                'settings': 'Settings'
+            };
+            
+            document.getElementById('page-title').textContent = titles[sectionId] || 'Dashboard';
+            currentSection = sectionId;
+            
+            // Hide progress bar for non-assessment sections
+            if (!sectionId.includes('assessment') || sectionId.includes('overview')) {
+                document.getElementById('progress-container').classList.add('hidden');
+            }
+            
+            // Close mobile menu
+            closeMobileMenu();
+        }
+
+        function toggleMobileMenu() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('mobile-overlay');
+            
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('hidden');
+        }
+
+        function closeMobileMenu() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('mobile-overlay');
+            
+            sidebar.classList.remove('open');
+            overlay.classList.add('hidden');
+        }
+
+        // Progress and attention tracking
+        function updateProgress() {
+            const progressBar = document.getElementById('progress-bar');
+            const currentStepSpan = document.getElementById('current-step');
+            const totalStepsSpan = document.getElementById('total-steps');
+            const percentage = (currentStep / totalSteps) * 100;
+            
+            progressBar.style.width = percentage + '%';
+            currentStepSpan.textContent = currentStep;
+            totalStepsSpan.textContent = totalSteps;
+        }
+        
+        function updateAttentionTracker() {
+            const indicators = document.querySelectorAll('.attention-indicator');
+            const attentionLevel = Math.floor(Math.random() * 5) + 1;
+            
+            indicators.forEach((indicator, index) => {
+                indicator.className = 'attention-indicator';
+                if (index < attentionLevel) {
+                    if (attentionLevel >= 4) indicator.classList.add('attention-high');
+                    else if (attentionLevel >= 2) indicator.classList.add('attention-medium');
+                    else indicator.classList.add('attention-low');
+                } else {
+                    indicator.classList.add('attention-low');
+                }
+            });
+        }
+
+        // Autism Assessment Functions
+        function startAutismAssessment() {
+            document.getElementById('progress-container').classList.remove('hidden');
+            currentStep = 1;
+            totalSteps = 4;
+            updateProgress();
+            
+            document.getElementById('autism-overview').classList.add('hidden');
+            document.getElementById('autism-social-task').classList.remove('hidden');
+            
+            // Start attention tracking
+            setInterval(updateAttentionTracker, 3000);
+        }
+
+        function selectSocialResponse(response) {
+            const feedback = document.getElementById('autism-social-feedback');
+            const nextButton = document.getElementById('next-autism-social');
+            
+            // Remove previous selections
+            document.querySelectorAll('#autism-social-task .assessment-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            
+            // Mark selected card
+            event.target.closest('.assessment-card').classList.add('active');
+            
+            let message = '';
+            if (response === 'wave' || response === 'approach') {
+                message = 'Great choice! Social interaction is important for building friendships.';
+                feedback.className = 'text-lg font-medium mb-4 h-8 text-green-600';
+            } else {
+                message = 'That\'s okay! Everyone responds differently to social situations.';
+                feedback.className = 'text-lg font-medium mb-4 h-8 text-blue-600';
+            }
+            
+            feedback.textContent = message;
+            nextButton.classList.remove('hidden');
+        }
+
+        function nextAutismTask() {
+            currentStep++;
+            if (currentStep > totalSteps) {
+                document.getElementById('autism-social-task').classList.add('hidden');
+                document.getElementById('autism-complete').classList.remove('hidden');
+                document.getElementById('progress-container').classList.add('hidden');
+            }
+            updateProgress();
+        }
+
+        function viewAutismResults() {
+            alert('Opening comprehensive autism assessment report with detailed analysis and recommendations...');
+        }
+
+        // Dyscalculia Assessment Functions
+        function startDyscalculiaAssessment() {
+            document.getElementById('progress-container').classList.remove('hidden');
+            currentStep = 1;
+            totalSteps = 6;
+            updateProgress();
+            
+            document.getElementById('dyscalculia-overview').classList.add('hidden');
+            document.getElementById('dyscalculia-number-task').classList.remove('hidden');
+            
+            initializeNumberRecognition();
+            setInterval(updateAttentionTracker, 3000);
+        }
+
+        function initializeNumberRecognition() {
+            const numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+            targetNumber = numbers[Math.floor(Math.random() * numbers.length)];
+            document.getElementById('target-number').textContent = targetNumber;
+            
+            document.querySelectorAll('#dyscalculia-number-task .number-card').forEach(card => {
+                card.classList.remove('correct', 'incorrect', 'selected');
+                card.addEventListener('click', function() {
+                    const selectedNumber = parseInt(this.dataset.number);
+                    checkNumberRecognition(selectedNumber, this);
+                });
+            });
+        }
+        
+        function checkNumberRecognition(selected, cardElement) {
+            const feedback = document.getElementById('dyscalculia-feedback');
+            const nextButton = document.getElementById('next-dyscalculia');
+            
+            document.querySelectorAll('#dyscalculia-number-task .number-card').forEach(card => {
+                card.classList.remove('correct', 'incorrect');
+            });
+            
+            if (selected === targetNumber) {
+                cardElement.classList.add('correct');
+                feedback.textContent = 'Excellent! You found the correct number!';
+                feedback.className = 'text-lg font-medium mb-4 h-8 text-green-600';
+                nextButton.classList.remove('hidden');
+            } else {
+                cardElement.classList.add('incorrect');
+                feedback.textContent = 'Try again! Look for the number ' + targetNumber;
+                feedback.className = 'text-lg font-medium mb-4 h-8 text-red-600';
+                
+                setTimeout(() => {
+                    document.querySelector(`[data-number="${targetNumber}"]`).classList.add('correct');
+                    feedback.textContent = 'The correct answer was ' + targetNumber + '. Great effort!';
+                    feedback.className = 'text-lg font-medium mb-4 h-8 text-blue-600';
+                    nextButton.classList.remove('hidden');
+                }, 2000);
+            }
+        }
+
+        function nextDyscalculiaTask() {
+            currentStep += 2;
+            
+            if (document.getElementById('dyscalculia-number-task').classList.contains('hidden')) {
+                // Coming from counting task - complete assessment
+                document.getElementById('dyscalculia-counting-task').classList.add('hidden');
+                document.getElementById('dyscalculia-complete').classList.remove('hidden');
+                document.getElementById('progress-container').classList.add('hidden');
+            } else {
+                // Coming from number task - go to counting
+                document.getElementById('dyscalculia-number-task').classList.add('hidden');
+                document.getElementById('dyscalculia-counting-task').classList.remove('hidden');
+                initializeCountingTask();
+            }
+            
+            updateProgress();
+        }
+
+        function initializeCountingTask() {
+            correctCount = Math.floor(Math.random() * 5) + 3;
+            const objectsContainer = document.getElementById('counting-objects');
+            objectsContainer.innerHTML = '';
+            
+            for (let i = 0; i < correctCount; i++) {
+                const apple = document.createElement('div');
+                apple.className = 'counting-item text-4xl';
+                apple.innerHTML = '🍎';
+                objectsContainer.appendChild(apple);
+            }
+            
+            document.querySelectorAll('#dyscalculia-counting-task .number-card').forEach(card => {
+                card.classList.remove('correct', 'incorrect', 'selected');
+                card.addEventListener('click', function() {
+                    const selectedCount = parseInt(this.dataset.count);
+                    checkCounting(selectedCount, this);
+                });
+            });
+        }
+        
+        function checkCounting(selected, cardElement) {
+            const feedback = document.getElementById('counting-feedback');
+            const nextButton = document.getElementById('next-counting');
+            
+            document.querySelectorAll('#dyscalculia-counting-task .number-card').forEach(card => {
+                card.classList.remove('correct', 'incorrect');
+            });
+            
+            if (selected === correctCount) {
+                cardElement.classList.add('correct');
+                feedback.textContent = 'Perfect counting! You got it right!';
+                feedback.className = 'text-lg font-medium mb-4 h-8 text-green-600';
+                nextButton.classList.remove('hidden');
+            } else {
+                cardElement.classList.add('incorrect');
+                feedback.textContent = 'Count again carefully!';
+                feedback.className = 'text-lg font-medium mb-4 h-8 text-red-600';
+                
+                setTimeout(() => {
+                    document.querySelector(`[data-count="${correctCount}"]`).classList.add('correct');
+                    feedback.textContent = `The correct count was ${correctCount}. Keep practicing!`;
+                    feedback.className = 'text-lg font-medium mb-4 h-8 text-blue-600';
+                    nextButton.classList.remove('hidden');
+                }, 2000);
+            }
+        }
+
+        function viewDyscalculiaResults() {
+            alert('Opening detailed dyscalculia assessment results and mathematical learning recommendations...');
+        }
+
+        // Speech Assessment Functions
+        function startSpeechAssessment() {
+            document.getElementById('progress-container').classList.remove('hidden');
+            currentStep = 1;
+            totalSteps = 6;
+            updateProgress();
+            
+            document.getElementById('speech-overview').classList.add('hidden');
+            document.getElementById('speech-sounds-task').classList.remove('hidden');
+            
+            initializeSpeechTask();
+            setInterval(updateAttentionTracker, 3000);
+        }
+
+        function initializeSpeechTask() {
+            const words = ['Butterfly', 'Elephant', 'Rainbow', 'Bicycle', 'Computer'];
+            const targetWord = words[Math.floor(Math.random() * words.length)];
+            document.getElementById('target-word').textContent = `"${targetWord}"`;
+        }
+        
+        function playWord() {
+            const button = document.getElementById('play-word');
+            button.textContent = '🔊 Playing...';
+            button.disabled = true;
+            
+            setTimeout(() => {
+                button.textContent = '🔊 Play Word';
+                button.disabled = false;
+            }, 2000);
+        }
+        
+        function toggleRecording() {
+            const button = document.getElementById('record-speech');
+            const indicator = document.getElementById('recording-indicator');
+            const feedback = document.getElementById('speech-feedback');
+            const nextButton = document.getElementById('next-speech');
+            
+            if (!isRecording) {
+                isRecording = true;
+                button.textContent = '⏹️ Stop Recording';
+                button.classList.remove('bg-red-500', 'hover:bg-red-600');
+                button.classList.add('bg-gray-500', 'hover:bg-gray-600');
+                indicator.classList.remove('hidden');
+                
+                setTimeout(() => {
+                    isRecording = false;
+                    button.textContent = '🎤 Record Your Voice';
+                    button.classList.remove('bg-gray-500', 'hover:bg-gray-600');
+                    button.classList.add('bg-red-500', 'hover:bg-red-600');
+                    indicator.classList.add('hidden');
+                    
+                    feedback.textContent = 'Great pronunciation! Well done!';
+                    feedback.className = 'text-lg font-medium h-8 text-green-600';
+                    nextButton.classList.remove('hidden');
+                }, 3000);
+            }
+        }
+
+        function nextSpeechTask() {
+            currentStep += 2;
+            
+            if (document.getElementById('speech-sounds-task').classList.contains('hidden')) {
+                // Coming from attention task - complete assessment
+                document.getElementById('attention-focus-task').classList.add('hidden');
+                document.getElementById('speech-complete').classList.remove('hidden');
+                document.getElementById('progress-container').classList.add('hidden');
+            } else {
+                // Coming from speech task - go to attention
+                document.getElementById('speech-sounds-task').classList.add('hidden');
+                document.getElementById('attention-focus-task').classList.remove('hidden');
+                resetAttentionGame();
+            }
+            
+            updateProgress();
+        }
+
+        function resetAttentionGame() {
+            document.getElementById('start-attention-game').classList.remove('hidden');
+            document.getElementById('attention-score').textContent = '0';
+            document.getElementById('attention-timer').textContent = '30';
+            document.getElementById('attention-feedback').textContent = '';
+            document.getElementById('next-attention').classList.add('hidden');
+        }
+
+        function startAttentionGame() {
+            const gameArea = document.getElementById('attention-game-area');
+            const startButton = document.getElementById('start-attention-game');
+            const timer = document.getElementById('attention-timer');
+            const scoreElement = document.getElementById('attention-score');
+            
+            attentionGameActive = true;
+            attentionTimer = 30;
+            attentionScore = 0;
+            startButton.classList.add('hidden');
+            
+            function generateGameItems() {
+                gameArea.innerHTML = '';
+                for (let i = 0; i < 16; i++) {
+                    const item = document.createElement('div');
+                    const animal = animals[Math.floor(Math.random() * animals.length)];
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    const isTarget = color === 'bg-yellow-400';
+                    
+                    item.className = `attention-game w-16 h-16 ${color} rounded-lg flex items-center justify-center text-2xl cursor-pointer transition-all duration-300`;
+                    item.innerHTML = animal;
+                    
+                    if (isTarget) {
+                        item.addEventListener('click', () => {
+                            if (attentionGameActive) {
+                                attentionScore += 10;
+                                scoreElement.textContent = attentionScore;
+                                item.classList.add('highlight');
+                                setTimeout(() => item.remove(), 300);
+                            }
+                        });
+                    } else {
+                        item.addEventListener('click', () => {
+                            if (attentionGameActive) {
+                                attentionScore = Math.max(0, attentionScore - 5);
+                                scoreElement.textContent = attentionScore;
+                            }
+                        });
+                    }
+                    
+                    gameArea.appendChild(item);
+                }
+            }
+            
+            generateGameItems();
+            
+            const gameInterval = setInterval(() => {
+                attentionTimer--;
+                timer.textContent = attentionTimer;
+                
+                if (attentionTimer <= 0) {
+                    clearInterval(gameInterval);
+                    attentionGameActive = false;
+                    endAttentionGame();
+                }
+                
+                if (attentionTimer % 3 === 0) {
+                    generateGameItems();
+                }
+            }, 1000);
+        }
+        
+        function endAttentionGame() {
+            const feedback = document.getElementById('attention-feedback');
+            const nextButton = document.getElementById('next-attention');
+            
+            let message = '';
+            if (attentionScore >= 100) {
+                message = 'Excellent focus and attention! Outstanding performance!';
+                feedback.className = 'text-lg font-medium mb-4 h-8 text-green-600';
+            } else if (attentionScore >= 50) {
+                message = 'Good attention skills! Keep practicing!';
+                feedback.className = 'text-lg font-medium mb-4 h-8 text-blue-600';
+            } else {
+                message = 'Great effort! Attention games help improve focus.';
+                feedback.className = 'text-lg font-medium mb-4 h-8 text-orange-600';
+            }
+            
+            feedback.textContent = message;
+            nextButton.classList.remove('hidden');
+        }
+
+        function viewSpeechResults() {
+            showAIAnalysis('speech');
+        }
+
+        function showAIAnalysis(type = 'general') {
+            let analysisContent = '';
+            
+            if (type === 'speech') {
+                analysisContent = `
+                    <div class="bg-white rounded-xl p-8 shadow-lg border border-gray-200 max-w-4xl mx-auto">
+                        <div class="flex items-center mb-6">
+                            <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mr-4">
+                                <span class="text-orange-600 text-xl">🤖</span>
+                            </div>
+                            <div>
+                                <h2 class="text-2xl font-bold text-gray-800">AI Speech & Language Analysis</h2>
+                                <p class="text-orange-600">Comprehensive assessment with ADHD considerations</p>
+                            </div>
+                        </div>
+                        
+                        <div class="grid md:grid-cols-2 gap-8 mb-8">
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-800 mb-4">Speech Development Analysis</h3>
+                                <div class="space-y-4">
+                                    <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                                        <div class="font-medium text-green-800 mb-2">✓ Age-Appropriate Development</div>
+                                        <div class="text-sm text-green-700">Speech clarity and articulation are within expected range for 7-year-old. Vocabulary shows good diversity and complexity.</div>
+                                    </div>
+                                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                                        <div class="font-medium text-blue-800 mb-2">🎯 Strengths Identified</div>
+                                        <div class="text-sm text-blue-700">Excellent listening comprehension, strong phonological awareness, and good sentence structure formation.</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-800 mb-4">ADHD Indicators</h3>
+                                <div class="space-y-4">
+                                    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                                        <div class="font-medium text-yellow-800 mb-2">⚠️ Mild Attention Challenges</div>
+                                        <div class="text-sm text-yellow-700">Attention span decreases after 8-10 minutes. Some impulsive responses observed during rapid-fire tasks.</div>
+                                    </div>
+                                    <div class="bg-purple-50 border border-purple-200 rounded-lg p-4">
+                                        <div class="font-medium text-purple-800 mb-2">📊 Attention Score: 65%</div>
+                                        <div class="text-sm text-purple-700">Suggests mild attention difficulties that may benefit from structured support strategies.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-50 rounded-lg p-6 mb-6">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4">AI-Generated Recommendations</h3>
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <h4 class="font-medium text-gray-800 mb-2">Learning Strategies</h4>
+                                    <ul class="text-sm text-gray-600 space-y-1">
+                                        <li>• Use visual aids and hands-on activities</li>
+                                        <li>• Break tasks into 10-minute segments</li>
+                                        <li>• Provide movement breaks between activities</li>
+                                        <li>• Use positive reinforcement frequently</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-gray-800 mb-2">Environmental Modifications</h4>
+                                    <ul class="text-sm text-gray-600 space-y-1">
+                                        <li>• Minimize distractions in learning space</li>
+                                        <li>• Use fidget tools during listening tasks</li>
+                                        <li>• Establish clear routines and expectations</li>
+                                        <li>• Consider preferential seating arrangements</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center">
+                            <button onclick="closeAIAnalysis()" class="bg-orange-600 hover:bg-orange-700 text-white px-8 py-3 rounded-lg font-semibold transition-colors">
+                                Close Analysis
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                analysisContent = `
+                    <div class="bg-white rounded-xl p-8 shadow-lg border border-gray-200 max-w-4xl mx-auto">
+                        <div class="flex items-center mb-6">
+                            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mr-4">
+                                <span class="text-purple-600 text-xl">🤖</span>
+                            </div>
+                            <div>
+                                <h2 class="text-2xl font-bold text-gray-800">Comprehensive AI Analysis</h2>
+                                <p class="text-purple-600">Cross-assessment insights and recommendations</p>
+                            </div>
+                        </div>
+                        
+                        <div class="grid md:grid-cols-3 gap-6 mb-8">
+                            <div class="bg-blue-50 border border-blue-200 rounded-lg p-6">
+                                <div class="text-center mb-4">
+                                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                                        <span class="text-blue-600 text-2xl">🧩</span>
+                                    </div>
+                                    <h3 class="font-semibold text-blue-800">Autism Assessment</h3>
+                                </div>
+                                <div class="text-sm text-blue-700">
+                                    <div class="mb-2"><strong>Result:</strong> Typical Development</div>
+                                    <div class="mb-2"><strong>Confidence:</strong> 94%</div>
+                                    <div><strong>Key Finding:</strong> Strong social communication skills</div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-green-50 border border-green-200 rounded-lg p-6">
+                                <div class="text-center mb-4">
+                                    <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                                        <span class="text-green-600 text-2xl">🔢</span>
+                                    </div>
+                                    <h3 class="font-semibold text-green-800">Dyscalculia Assessment</h3>
+                                </div>
+                                <div class="text-sm text-green-700">
+                                    <div class="mb-2"><strong>Result:</strong> No Indicators</div>
+                                    <div class="mb-2"><strong>Confidence:</strong> 92%</div>
+                                    <div><strong>Key Finding:</strong> Strong mathematical foundation</div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-orange-50 border border-orange-200 rounded-lg p-6">
+                                <div class="text-center mb-4">
+                                    <div class="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                                        <span class="text-orange-600 text-2xl">🗣️</span>
+                                    </div>
+                                    <h3 class="font-semibold text-orange-800">Speech & Language</h3>
+                                </div>
+                                <div class="text-sm text-orange-700">
+                                    <div class="mb-2"><strong>Result:</strong> Mild ADHD Indicators</div>
+                                    <div class="mb-2"><strong>Confidence:</strong> 89%</div>
+                                    <div><strong>Key Finding:</strong> Attention support needed</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg p-6 mb-6">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4">🎯 Overall AI Insights</h3>
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <h4 class="font-medium text-gray-800 mb-2">Strengths Profile</h4>
+                                    <ul class="text-sm text-gray-600 space-y-1">
+                                        <li>• Excellent social and communication abilities</li>
+                                        <li>• Strong mathematical reasoning skills</li>
+                                        <li>• Good vocabulary and language comprehension</li>
+                                        <li>• Visual learning preference identified</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-gray-800 mb-2">Support Recommendations</h4>
+                                    <ul class="text-sm text-gray-600 space-y-1">
+                                        <li>• Implement attention-supporting strategies</li>
+                                        <li>• Use visual aids and structured activities</li>
+                                        <li>• Provide frequent breaks and movement</li>
+                                        <li>• Continue monitoring attention patterns</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center">
+                            <button onclick="closeAIAnalysis()" class="bg-purple-600 hover:bg-purple-700 text-white px-8 py-3 rounded-lg font-semibold transition-colors">
+                                Close Analysis
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Create modal overlay
+            const modal = document.createElement('div');
+            modal.id = 'ai-analysis-modal';
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4';
+            modal.innerHTML = analysisContent;
+            
+            document.body.appendChild(modal);
+            
+            // Close on overlay click
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    closeAIAnalysis();
+                }
+            });
+        }
+        
+        function closeAIAnalysis() {
+            const modal = document.getElementById('ai-analysis-modal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        function showAIAssistant() {
+            const assistantContent = `
+                <div class="bg-white rounded-xl shadow-lg border border-gray-200 w-full max-w-4xl mx-auto h-full max-h-[90vh] flex flex-col">
+                    <!-- Header -->
+                    <div class="flex items-center justify-between p-4 sm:p-6 border-b border-gray-200">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 sm:w-12 sm:h-12 bg-purple-100 rounded-lg flex items-center justify-center mr-3 sm:mr-4">
+                                <span class="text-purple-600 text-lg sm:text-xl">🤖</span>
+                            </div>
+                            <div>
+                                <h2 class="text-lg sm:text-2xl font-bold text-gray-800">EarlyMind AI Assistant</h2>
+                                <p class="text-sm sm:text-base text-purple-600" id="ai-status">Ready to help with Emma's development</p>
+                            </div>
+                        </div>
+                        <button onclick="closeAIAssistant()" class="text-gray-400 hover:text-gray-600 p-2">
+                            <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <!-- Chat Messages Area -->
+                    <div id="chat-messages" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-gray-50">
+                        <!-- Welcome Message -->
+                        <div class="flex items-start space-x-3">
+                            <div class="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0">
+                                <span class="text-purple-600 text-sm">🤖</span>
+                            </div>
+                            <div class="bg-white rounded-lg p-3 sm:p-4 shadow-sm border border-gray-200 max-w-xs sm:max-w-md lg:max-w-lg">
+                                <div class="text-sm sm:text-base text-gray-800">
+                                    Hello! I'm your AI assistant specialized in child development. I've analyzed Emma's assessment results and I'm here to help you understand them and provide personalized recommendations.
+                                </div>
+                                <div class="text-xs text-gray-500 mt-2">Just now</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Quick Actions -->
+                        <div class="bg-purple-50 border border-purple-200 rounded-lg p-3 sm:p-4">
+                            <div class="font-medium text-purple-800 mb-3 text-sm sm:text-base">🎯 Quick Questions</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <button onclick="sendQuickQuestion('Explain Emma\\'s assessment results')" class="text-left p-2 sm:p-3 bg-white rounded border hover:bg-gray-50 text-xs sm:text-sm transition-colors">
+                                    📊 Explain Emma's results
+                                </button>
+                                <button onclick="sendQuickQuestion('What learning activities do you recommend?')" class="text-left p-2 sm:p-3 bg-white rounded border hover:bg-gray-50 text-xs sm:text-sm transition-colors">
+                                    🎮 Learning activities
+                                </button>
+                                <button onclick="sendQuickQuestion('How can I support Emma\\'s attention challenges?')" class="text-left p-2 sm:p-3 bg-white rounded border hover:bg-gray-50 text-xs sm:text-sm transition-colors">
+                                    🎯 ADHD support tips
+                                </button>
+                                <button onclick="sendQuickQuestion('What should be our next steps?')" class="text-left p-2 sm:p-3 bg-white rounded border hover:bg-gray-50 text-xs sm:text-sm transition-colors">
+                                    ➡️ Next steps
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Input Area -->
+                    <div class="border-t border-gray-200 p-4 sm:p-6 bg-white">
+                        <div class="flex gap-2 sm:gap-3">
+                            <input 
+                                type="text" 
+                                id="ai-input" 
+                                placeholder="Ask me anything about Emma's development..." 
+                                class="flex-1 px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent text-sm sm:text-base"
+                                onkeypress="handleEnterKey(event)"
+                            >
+                            <button 
+                                id="send-button"
+                                onclick="sendMessage()" 
+                                class="bg-purple-600 hover:bg-purple-700 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-lg font-medium transition-colors text-sm sm:text-base flex items-center"
+                            >
+                                <span class="hidden sm:inline mr-2">Send</span>
+                                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="text-xs text-gray-500 mt-2">
+                            💡 Try asking: "How is Emma doing overall?" or "What activities can help with attention?"
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Create modal overlay
+            const modal = document.createElement('div');
+            modal.id = 'ai-assistant-modal';
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-2 sm:p-4';
+            modal.innerHTML = assistantContent;
+            
+            document.body.appendChild(modal);
+            
+            // Focus on input
+            setTimeout(() => {
+                document.getElementById('ai-input').focus();
+            }, 100);
+            
+            // Close on overlay click
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    closeAIAssistant();
+                }
+            });
+        }
+        
+        function closeAIAssistant() {
+            const modal = document.getElementById('ai-assistant-modal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        // AI Assistant Interactive Functions
+        function handleEnterKey(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function sendQuickQuestion(question) {
+            const input = document.getElementById('ai-input');
+            input.value = question;
+            sendMessage();
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('ai-input');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Clear input and disable send button
+            input.value = '';
+            const sendButton = document.getElementById('send-button');
+            sendButton.disabled = true;
+            sendButton.innerHTML = `
+                <svg class="w-4 h-4 sm:w-5 sm:h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+            `;
+            
+            // Add user message to chat
+            addMessageToChat(message, 'user');
+            
+            // Update AI status
+            document.getElementById('ai-status').textContent = 'Analyzing your question...';
+            
+            // Simulate AI processing and response
+            setTimeout(() => {
+                const aiResponse = generateAIResponse(message);
+                addMessageToChat(aiResponse, 'ai');
+                
+                // Re-enable send button
+                sendButton.disabled = false;
+                sendButton.innerHTML = `
+                    <span class="hidden sm:inline mr-2">Send</span>
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                    </svg>
+                `;
+                
+                // Update AI status
+                document.getElementById('ai-status').textContent = 'Ready to help with Emma\'s development';
+                
+                // Focus back on input
+                input.focus();
+            }, 1500 + Math.random() * 2000); // Random delay between 1.5-3.5 seconds
+        }
+
+        function addMessageToChat(message, sender) {
+            const chatMessages = document.getElementById('chat-messages');
+            const timestamp = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            
+            let messageHTML = '';
+            
+            if (sender === 'user') {
+                messageHTML = `
+                    <div class="flex items-start space-x-3 justify-end">
+                        <div class="bg-purple-600 text-white rounded-lg p-3 sm:p-4 shadow-sm max-w-xs sm:max-w-md lg:max-w-lg">
+                            <div class="text-sm sm:text-base">${message}</div>
+                            <div class="text-xs text-purple-200 mt-2">${timestamp}</div>
+                        </div>
+                        <div class="w-8 h-8 bg-purple-600 rounded-full flex items-center justify-center flex-shrink-0">
+                            <span class="text-white text-sm">👤</span>
+                        </div>
+                    </div>
+                `;
+            } else {
+                messageHTML = `
+                    <div class="flex items-start space-x-3">
+                        <div class="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0">
+                            <span class="text-purple-600 text-sm">🤖</span>
+                        </div>
+                        <div class="bg-white rounded-lg p-3 sm:p-4 shadow-sm border border-gray-200 max-w-xs sm:max-w-md lg:max-w-lg">
+                            <div class="text-sm sm:text-base text-gray-800">${message}</div>
+                            <div class="text-xs text-gray-500 mt-2">${timestamp}</div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            chatMessages.insertAdjacentHTML('beforeend', messageHTML);
+            
+            // Scroll to bottom
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            // Add fade-in animation to new message
+            const newMessage = chatMessages.lastElementChild;
+            newMessage.style.opacity = '0';
+            newMessage.style.transform = 'translateY(10px)';
+            
+            setTimeout(() => {
+                newMessage.style.transition = 'all 0.3s ease';
+                newMessage.style.opacity = '1';
+                newMessage.style.transform = 'translateY(0)';
+            }, 50);
+        }
+
+        function generateAIResponse(userMessage) {
+            const message = userMessage.toLowerCase();
+            
+            // Comprehensive AI responses based on Emma's profile and assessments
+            if (message.includes('emma') && (message.includes('result') || message.includes('assessment'))) {
+                return `Based on Emma's comprehensive assessments, here's what I found:
+
+📊 **Overall Development**: Emma shows typical development patterns with some attention considerations.
+
+🧩 **Autism Assessment**: No indicators detected (94% confidence). Emma demonstrates excellent social communication skills and appropriate behavioral patterns.
+
+🔢 **Mathematical Skills**: Strong foundation with no dyscalculia indicators (92% confidence). She excels in number recognition and counting.
+
+🗣️ **Speech & Language**: Age-appropriate development with mild attention challenges (89% confidence). Her vocabulary and comprehension are excellent.
+
+⚠️ **Key Finding**: Mild ADHD indicators suggest Emma would benefit from structured activities and attention-supporting strategies.`;
+            }
+            
+            if (message.includes('learning') && message.includes('activit')) {
+                return `Here are personalized learning activities for Emma based on her assessment results:
+
+🎯 **Attention-Building Activities** (10-15 minutes each):
+• Visual matching games with timers
+• "Simon Says" with increasing complexity
+• Puzzle completion races
+• Memory card games
+
+📚 **Academic Support**:
+• Math games with physical objects (counting bears, blocks)
+• Story-telling with picture prompts
+• Interactive reading with movement breaks
+• Visual schedule for daily tasks
+
+🏃 **Movement Integration**:
+• Learning walks (count steps, identify colors)
+• Dance breaks between activities
+• Yoga poses for focus and calm
+• Outdoor exploration games
+
+💡 **Pro Tip**: Keep activities short, use visual cues, and celebrate small wins to maintain Emma's engagement!`;
+            }
+            
+            if (message.includes('adhd') || message.includes('attention')) {
+                return `Here are evidence-based strategies to support Emma's attention challenges:
+
+🏠 **Home Environment**:
+• Create a quiet, organized study space
+• Use visual timers for activities (10-15 minute blocks)
+• Minimize distractions (TV off, toys put away)
+• Establish consistent daily routines
+
+📋 **Learning Strategies**:
+• Break tasks into smaller steps
+• Use checklists with pictures
+• Provide frequent positive reinforcement
+• Allow movement breaks every 10-15 minutes
+
+🎯 **Focus Techniques**:
+• Practice deep breathing exercises
+• Use fidget tools during listening activities
+• Try the "Pomodoro" technique (work-break cycles)
+• Incorporate physical activity before focused tasks
+
+👨‍⚕️ **Next Steps**: Consider consulting with a pediatric specialist for additional strategies and to discuss whether further evaluation might be helpful.`;
+            }
+            
+            if (message.includes('next step') || message.includes('what should')) {
+                return `Based on Emma's assessment results, here's my recommended action plan:
+
+🔍 **Immediate Steps** (Next 2-4 weeks):
+• Implement attention-supporting strategies at home
+• Start using visual schedules and timers
+• Introduce 10-minute focused activity sessions
+• Monitor Emma's response to structured activities
+
+📅 **Short-term Goals** (1-3 months):
+• Track attention patterns and improvements
+• Establish consistent learning routines
+• Consider occupational therapy consultation
+• Reassess attention strategies effectiveness
+
+🎯 **Long-term Monitoring** (3-6 months):
+• Schedule follow-up developmental screening
+• Consider school-based support if needed
+• Continue building on Emma's strengths
+• Monitor social and academic progress
+
+📞 **Professional Support**: I recommend discussing these findings with Emma's pediatrician and considering a consultation with a child psychologist specializing in ADHD.`;
+            }
+            
+            if (message.includes('how') && (message.includes('doing') || message.includes('overall'))) {
+                return `Emma is doing wonderfully overall! Here's a comprehensive summary:
+
+✅ **Strengths** (Emma excels in these areas):
+• Excellent social communication skills
+• Strong mathematical reasoning abilities  
+• Age-appropriate speech and language development
+• Good vocabulary and listening comprehension
+• Visual learning preference
+
+⚠️ **Areas for Support**:
+• Mild attention challenges (65% attention score)
+• Benefits from shorter, structured activities
+• Needs movement breaks and visual cues
+
+🎯 **Overall Assessment**: Emma shows typical development with some attention considerations that are very manageable with the right strategies.
+
+💪 **Confidence Level**: 91% confidence in these findings across all assessments.
+
+🌟 **Bottom Line**: Emma is a bright, socially engaged child who will thrive with attention-supporting strategies and structured learning environments!`;
+            }
+            
+            if (message.includes('school') || message.includes('teacher')) {
+                return `Here's how to support Emma's success at school:
+
+📧 **Share with Teachers**:
+• Emma learns best with visual aids and hands-on activities
+• She benefits from 10-15 minute activity blocks
+• Movement breaks help maintain her focus
+• Positive reinforcement is very effective
+
+🎒 **Classroom Accommodations**:
+• Preferential seating (front of class, away from distractions)
+• Use of fidget tools during listening activities
+• Extra time for transitions between activities
+• Visual schedules and checklists
+
+📝 **Communication Strategy**:
+• Request regular check-ins with Emma's teacher
+• Share assessment results (with permission)
+• Discuss implementing a behavior support plan
+• Monitor homework completion and attention patterns
+
+🤝 **Collaboration**: Work together with school staff to create consistent strategies between home and school environments.`;
+            }
+            
+            if (message.includes('concern') || message.includes('worry') || message.includes('problem')) {
+                return `I understand your concerns, and it's completely normal to have questions about Emma's development.
+
+🌟 **The Good News**:
+• Emma shows no signs of autism spectrum disorder
+• Her mathematical and language skills are age-appropriate
+• She has excellent social communication abilities
+• The attention challenges are mild and very manageable
+
+💡 **Perspective**:
+• Many children have attention differences that respond well to support
+• Early identification means early intervention opportunities
+• Emma's strengths far outweigh her challenges
+• With proper strategies, she can thrive academically and socially
+
+🤗 **Remember**: You're being a proactive, caring parent by seeking this assessment. Emma is lucky to have someone who pays attention to her development and seeks the best support for her.
+
+📞 **Support**: If you need additional reassurance, consider speaking with Emma's pediatrician or a child development specialist.`;
+            }
+            
+            // Default responses for other queries
+            const defaultResponses = [
+                `That's a great question! Based on Emma's assessment results, I can provide personalized insights. Could you be more specific about what aspect of her development you'd like to discuss?`,
+                
+                `I'm here to help with Emma's development! Her assessments show she's doing well overall with some attention considerations. What specific area would you like to explore further?`,
+                
+                `Emma's assessment results provide valuable insights into her learning style and needs. I can help explain any aspect of her development - just let me know what you're most curious about!`,
+                
+                `Based on my analysis of Emma's assessments, I can offer detailed guidance on learning strategies, development milestones, or next steps. What would be most helpful for you right now?`
+            ];
+            
+            return defaultResponses[Math.floor(Math.random() * defaultResponses.length)];
+        }
+
+
+
+        function showUserMenu() {
+            const menuContent = `
+                <div class="absolute right-0 top-full mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-50">
+                    <div class="px-4 py-2 border-b border-gray-100">
+                        <div class="font-medium text-gray-800">Emma Johnson</div>
+                        <div class="text-sm text-gray-600">Parent Account</div>
+                    </div>
+                    <a href="#" onclick="showSection('child-profile')" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                        👤 Child Profile
+                    </a>
+                    <a href="#" onclick="showSection('settings')" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                        ⚙️ Settings
+                    </a>
+                    <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                        📊 Export Data
+                    </a>
+                    <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                        💬 Support
+                    </a>
+                    <div class="border-t border-gray-100 mt-2 pt-2">
+                        <a href="#" class="block px-4 py-2 text-sm text-red-600 hover:bg-red-50">
+                            🚪 Sign Out
+                        </a>
+                    </div>
+                </div>
+            `;
+            
+            // Remove existing menu
+            const existingMenu = document.getElementById('user-menu');
+            if (existingMenu) {
+                existingMenu.remove();
+                return;
+            }
+            
+            // Create new menu
+            const menu = document.createElement('div');
+            menu.id = 'user-menu';
+            menu.className = 'relative';
+            menu.innerHTML = menuContent;
+            
+            // Position menu relative to user avatar
+            const avatar = event.target.closest('.w-8');
+            avatar.parentNode.style.position = 'relative';
+            avatar.parentNode.appendChild(menu);
+            
+            // Close menu when clicking outside
+            setTimeout(() => {
+                document.addEventListener('click', function closeMenu(e) {
+                    if (!menu.contains(e.target)) {
+                        menu.remove();
+                        document.removeEventListener('click', closeMenu);
+                    }
+                });
+            }, 100);
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Close mobile menu when clicking overlay
+            document.getElementById('mobile-overlay').addEventListener('click', closeMobileMenu);
+            
+            // Initialize attention tracking simulation
+            updateAttentionTracker();
+        });
+
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            if (window.innerWidth >= 1024) {
+                closeMobileMenu();
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9773e17b9761ce09',t:'MTc1NjU1MjYzNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
